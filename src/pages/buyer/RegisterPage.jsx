@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -63,23 +63,33 @@ export default function RegisterPage() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [slideProgress, setSlideProgress] = useState(0);
+  const slideVideoRef = useRef(null);
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % VIDEO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [activeSlide]);
+  const handleSelectSlide = (idx) => {
+    setSlideProgress(0);
+    setActiveSlide(idx);
+  };
 
   const handlePrevSlide = () => {
+    setSlideProgress(0);
     setActiveSlide((prev) => (prev - 1 + VIDEO_SLIDES.length) % VIDEO_SLIDES.length);
   };
 
+  // Berpindah ke slide berikutnya TEPAT saat durasi video selesai diputar
   const handleNextSlide = () => {
+    setSlideProgress(0);
     setActiveSlide((prev) => (prev + 1) % VIDEO_SLIDES.length);
   };
+
+  useEffect(() => {
+    if (slideVideoRef.current) {
+      slideVideoRef.current.currentTime = 0;
+      slideVideoRef.current.play().catch(() => {});
+    }
+  }, [activeSlide]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -128,18 +138,24 @@ export default function RegisterPage() {
       <div className="w-full max-w-5xl bg-white rounded-3xl border border-[#E5ECE7] shadow-[0_24px_60px_-18px_rgba(6,78,59,0.16)] overflow-hidden grid lg:grid-cols-12">
         {/* Left Full-Bleed Transparent Video Panel */}
         <div className="lg:col-span-5 bg-[#0B1E17] text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[480px]">
-          {/* Full Background Video (Transparan) */}
+          {/* Full Background Video (Diputar penuh sesuai durasi asli via onEnded) */}
           <video
+            ref={slideVideoRef}
             key={currentSlide.src}
             src={currentSlide.src}
             autoPlay
             muted
-            loop
             playsInline
-            className="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 pointer-events-none"
+            onEnded={handleNextSlide}
+            onError={handleNextSlide}
+            onTimeUpdate={(e) => {
+              const { currentTime, duration } = e.currentTarget;
+              if (duration > 0) setSlideProgress((currentTime / duration) * 100);
+            }}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-40 pointer-events-none"
           />
 
-          {/* Emerald Dark Gradient Overlay agar teks tetap tajam */}
+          {/* Emerald Dark Gradient Overlay */}
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-[#0A1C15]/85 via-[#0F241D]/55 to-[#07140F]/95 pointer-events-none"
@@ -185,21 +201,28 @@ export default function RegisterPage() {
                 {currentSlide.desc}
               </p>
 
-              {/* Controls & Dots */}
+              {/* Controls & Duration Progress Dots */}
               <div className="flex items-center justify-between mt-4">
                 <div className="flex items-center gap-1.5">
                   {VIDEO_SLIDES.map((slide, idx) => (
                     <button
                       key={slide.src}
                       type="button"
-                      onClick={() => setActiveSlide(idx)}
+                      onClick={() => handleSelectSlide(idx)}
                       aria-label={`Pilih slide ${idx + 1}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                      className={`relative h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
                         idx === activeSlide
-                          ? "w-7 bg-emerald-400"
+                          ? "w-8 bg-white/25"
                           : "w-1.5 bg-white/35 hover:bg-white/70"
                       }`}
-                    />
+                    >
+                      {idx === activeSlide && (
+                        <span
+                          style={{ width: `${slideProgress}%` }}
+                          className="absolute inset-y-0 left-0 bg-emerald-400 rounded-full transition-[width] duration-150"
+                        />
+                      )}
+                    </button>
                   ))}
                 </div>
 
