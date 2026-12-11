@@ -1,0 +1,13 @@
+{
+    "name": "petopia/backend-oop",
+    "description": "Backend PHP OOP Petopia",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Petopia\\": "src/"
+        }
+    },
+    "require": {
+        "php": ">=8.1"
+    }
+}

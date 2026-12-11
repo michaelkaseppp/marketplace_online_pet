@@ -3,8 +3,8 @@ import { FiInstagram, FiMail, FiMapPin, FiShield, FiHeart } from "react-icons/fi
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0F241D] text-[#C5D5CB] mt-auto border-t border-emerald-950">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <footer className="bg-[#0F241D] text-[#C5D5CB] mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
@@ -109,7 +109,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#89A193]">
+        {/* Copyright menyatu tanpa garis pemisah */}
+        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#89A193]">
           <p>© 2026 Petopia Indonesia. All rights reserved.</p>
           <p className="inline-flex items-center gap-1.5">
             Dibuat dengan <FiHeart className="text-emerald-400" /> untuk komunitas pecinta hewan

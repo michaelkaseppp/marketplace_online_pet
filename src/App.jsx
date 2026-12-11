@@ -14,7 +14,6 @@ import { PrivateRoute, BuyerRoute, SellerRoute, AdminRoute, GuestRoute } from ".
 import HomePage from "./pages/buyer/HomePage";
 import LoginPage from "./pages/buyer/LoginPage";
 import RegisterPage from "./pages/buyer/RegisterPage";
-import KatalogHewanPage from "./pages/buyer/KatalogHewanPage";
 import KatalogProdukPage from "./pages/buyer/KatalogProdukPage";
 import DetailHewanPage from "./pages/buyer/DetailHewanPage";
 import DetailProdukPage from "./pages/buyer/DetailProdukPage";
@@ -22,6 +21,9 @@ import CartPage from "./pages/buyer/CartPage";
 import CheckoutPage from "./pages/buyer/CheckoutPage";
 import RiwayatPesananPage from "./pages/buyer/RiwayatPesananPage";
 import ProfilePage from "./pages/buyer/ProfilePage";
+
+// Live API Catalog (PHP OOP + Fetch API)
+import LivePetCatalog from "./components/LivePetCatalog";
 
 // Seller pages
 import SellerDashboardPage from "./pages/seller/SellerDashboardPage";
@@ -62,17 +64,18 @@ export default function App() {
           }}
         />
         <Routes>
+          {/* ============ CLEAN AUTH ROUTES (TANPA NAVBAR & FOOTER) ============ */}
+          <Route path="login" element={<GuestRoute><LoginPage /></GuestRoute>} />
+          <Route path="register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+
           {/* ============ PUBLIC / BUYER ROUTES ============ */}
           <Route element={<MainLayout />}>
             <Route index element={<HomePage />} />
-            <Route path="katalog-hewan" element={<KatalogHewanPage />} />
+            <Route path="katalog-hewan" element={<LivePetCatalog />} />
+            <Route path="katalog-api" element={<LivePetCatalog />} />
             <Route path="katalog-produk" element={<KatalogProdukPage />} />
             <Route path="hewan/:id" element={<DetailHewanPage />} />
             <Route path="produk/:id" element={<DetailProdukPage />} />
-
-            {/* Auth */}
-            <Route path="login" element={<GuestRoute><LoginPage /></GuestRoute>} />
-            <Route path="register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
 
             {/* Buyer only */}
             <Route path="cart" element={<BuyerRoute><CartPage /></BuyerRoute>} />

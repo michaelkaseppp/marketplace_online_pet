@@ -16,12 +16,12 @@ import {
 import { GiPawPrint } from "react-icons/gi";
 
 const SPECIES_LIST = [
-  { name: "Kucing", icon: "🐱", desc: "Persia, Anggora, Domestik" },
-  { name: "Anjing", icon: "🐶", desc: "Poodle, Golden, Pomeranian" },
-  { name: "Burung", icon: "🦜", desc: "Lovebird, Parkit, Kenari" },
-  { name: "Ikan", icon: "🐟", desc: "Cupang, Koi, Arwana" },
-  { name: "Hamster", icon: "🐹", desc: "Syrian, Campbell, Winter" },
-  { name: "Kelinci", icon: "🐰", desc: "Holland Lop, Rex, Anggora" },
+  { name: "Kucing", icon: "/animals/kepalakucing.png", desc: "Persia, Anggora, Domestik" },
+  { name: "Anjing", icon: "/animals/kepalaanjing.png", desc: "Poodle, Golden, Pomeranian" },
+  { name: "Burung", icon: "/animals/kepalaburung.png", desc: "Lovebird, Parkit, Kenari" },
+  { name: "Ikan", icon: "/animals/kepalaikan.png", desc: "Cupang, Koi, Arwana" },
+  { name: "Hamster", icon: "/animals/kepalahamster.png", desc: "Syrian, Campbell, Winter" },
+  { name: "Kelinci", icon: "/animals/kepalakelinci.png", desc: "Holland Lop, Rex, Anggora" },
 ];
 
 const CARE_GUIDES = [
@@ -137,16 +137,22 @@ export default function HomePage() {
                 </button>
               </form>
 
-              {/* Quick CTAs + Species Pills */}
-              <div className="flex flex-wrap items-center gap-2 mt-6">
-                <span className="text-xs font-semibold text-[#607569] mr-1">Populer:</span>
+              {/* Quick CTAs + Species Pills (1 Baris Rapi) */}
+              <div className="flex flex-wrap items-center gap-1.5 mt-6">
+                <span className="text-xs font-semibold text-[#607569] mr-0.5">Populer:</span>
                 {SPECIES_LIST.map((sp) => (
                   <Link
                     key={sp.name}
                     to={`/katalog-hewan?species=${sp.name}`}
-                    className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-emerald-600 text-[#2E4237] hover:text-white border border-[#DCE6DF] hover:border-emerald-600 px-3 py-1.5 rounded-full text-xs font-semibold transition-all shadow-xs"
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-emerald-600 text-[#2E4237] hover:text-white border border-[#DCE6DF] hover:border-emerald-600 px-2.5 py-1 rounded-full text-xs font-semibold transition-all shadow-2xs"
                   >
-                    <span>{sp.icon}</span>
+                    <span className="w-4 h-4 rounded-full bg-white overflow-hidden flex items-center justify-center flex-shrink-0">
+                      <img
+                        src={sp.icon}
+                        alt={sp.name}
+                        className="w-full h-full object-contain scale-110"
+                      />
+                    </span>
                     <span>{sp.name}</span>
                   </Link>
                 ))}
@@ -198,9 +204,15 @@ export default function HomePage() {
                       <Link
                         key={sp.name}
                         to={`/katalog-hewan?species=${sp.name}`}
-                        className="p-4 rounded-2xl bg-[#F4F8F5] hover:bg-[#EAF4EE] border border-[#E5ECE7] transition-colors text-center"
+                        className="p-4 rounded-2xl bg-[#F4F8F5] hover:bg-[#EAF4EE] border border-[#E5ECE7] transition-colors text-center group"
                       >
-                        <span className="text-3xl block mb-1.5">{sp.icon}</span>
+                        <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5ECE7] shadow-2xs mx-auto mb-2 flex items-center justify-center overflow-hidden">
+                          <img
+                            src={sp.icon}
+                            alt={sp.name}
+                            className="w-10 h-10 object-contain scale-110 group-hover:scale-125 transition-transform duration-200"
+                          />
+                        </div>
                         <p className="text-sm font-bold text-[#18221D]">{sp.name}</p>
                         <p className="text-[11px] text-[#607569] mt-0.5">{sp.desc}</p>
                       </Link>
@@ -291,8 +303,12 @@ export default function HomePage() {
               to={`/katalog-hewan?species=${sp.name}`}
               className="group bg-white hover:bg-[#EFF6F1] border border-[#E5ECE7] hover:border-emerald-300 rounded-2xl p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-[0_2px_10px_-4px_rgba(6,78,59,0.05)] text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#F4F8F5] group-hover:bg-white mx-auto flex items-center justify-center text-2xl mb-3 transition-colors">
-                {sp.icon}
+              <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5ECE7] shadow-2xs mx-auto flex items-center justify-center overflow-hidden mb-3">
+                <img
+                  src={sp.icon}
+                  alt={sp.name}
+                  className="w-10 h-10 object-contain scale-110 group-hover:scale-125 transition-transform duration-200"
+                />
               </div>
               <p className="font-display text-sm font-bold text-[#18221D] group-hover:text-emerald-800">
                 {sp.name}
@@ -364,7 +380,11 @@ export default function HomePage() {
                   to={`/katalog-produk?category=${cat.category_id}`}
                   className="flex-shrink-0 inline-flex items-center gap-2.5 bg-[#F4F8F5] hover:bg-emerald-600 text-[#2E4237] hover:text-white border border-[#E5ECE7] hover:border-emerald-600 rounded-2xl px-4 py-3 transition-all group"
                 >
-                  <span className="text-xl">{cat.icon || "📦"}</span>
+                  {cat.icon ? (
+                    <span className="text-xl">{cat.icon}</span>
+                  ) : (
+                    <img src="/kardus.png" alt={cat.name} className="w-6 h-6 object-contain" />
+                  )}
                   <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
                     {cat.name}
                   </span>
@@ -398,7 +418,11 @@ export default function HomePage() {
           <LoadingSpinner />
         ) : featuredProducts.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#E5ECE7] p-12 text-center">
-            <p className="text-4xl mb-3">📦</p>
+            <img
+              src="/kardus.png"
+              alt="Belum ada produk"
+              className="w-16 h-16 object-contain mx-auto mb-3"
+            />
             <p className="font-display font-bold text-[#18221D] mb-1">Belum ada produk yang dijual</p>
             <p className="text-sm text-[#607569]">Perlengkapan dan nutrisi hewan akan segera hadir.</p>
           </div>

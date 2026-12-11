@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -12,8 +12,44 @@ import {
   FiInfo,
   FiCheckCircle,
   FiArrowRight,
+  FiArrowLeft,
+  FiChevronLeft,
+  FiChevronRight,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
+
+const VIDEO_SLIDES = [
+  {
+    src: "/videos/slide1.mp4",
+    badge: "Momen Hangat",
+    title: "Teman Setia di Setiap Aktivitas",
+    desc: "Hadirkan suasana rumah yang lebih hangat bersama sahabat berbulu pilihan Anda.",
+  },
+  {
+    src: "/videos/slide2.mp4",
+    badge: "Gaya Hidup Aktif",
+    title: "Sehat & Ceria Setiap Hari",
+    desc: "Temukan hewan peliharaan sehat dari seller terverifikasi di seluruh Indonesia.",
+  },
+  {
+    src: "/videos/slide3.mp4",
+    badge: "Interaksi Nyata",
+    title: "Kualitas & Kesehatan Terjamin",
+    desc: "Setiap listing dilengkapi detail usia, ras, dan kondisi hewan secara transparan.",
+  },
+  {
+    src: "/videos/slide4.mp4",
+    badge: "Perawatan Lengkap",
+    title: "Pakan & Perlengkapan Terbaik",
+    desc: "Penuhi kebutuhan nutrisi harian hingga aksesori nyaman dalam satu platform.",
+  },
+  {
+    src: "/videos/slide5.mp4",
+    badge: "Komunitas Terpercaya",
+    title: "Kebersamaan Keluarga & Sahabat",
+    desc: "Transaksi aman dengan pantauan pengiriman real-time hingga sampai di rumah.",
+  },
+];
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -26,8 +62,24 @@ export default function RegisterPage() {
   });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % VIDEO_SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [activeSlide]);
+
+  const handlePrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + VIDEO_SLIDES.length) % VIDEO_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % VIDEO_SLIDES.length);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,50 +118,130 @@ export default function RegisterPage() {
     }
   };
 
+  const currentSlide = VIDEO_SLIDES[activeSlide];
+
   const inputCls =
     "w-full pl-11 pr-4 py-3 rounded-2xl bg-[#FAFBF9] border border-[#DCE6DF] focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none text-sm transition-all";
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-[#F8FAF8] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-5xl bg-white rounded-3xl border border-[#E5ECE7] shadow-[0_20px_50px_-18px_rgba(6,78,59,0.14)] overflow-hidden grid lg:grid-cols-12">
-        {/* Left Info Panel */}
-        <div className="lg:col-span-5 bg-[#0F241D] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+    <div className="min-h-screen bg-[#F2F7F4] flex items-center justify-center p-4 sm:p-6 lg:p-10">
+      <div className="w-full max-w-5xl bg-white rounded-3xl border border-[#E5ECE7] shadow-[0_24px_60px_-18px_rgba(6,78,59,0.16)] overflow-hidden grid lg:grid-cols-12">
+        {/* Left Full-Bleed Transparent Video Panel */}
+        <div className="lg:col-span-5 bg-[#0B1E17] text-white p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[480px]">
+          {/* Full Background Video (Transparan) */}
+          <video
+            key={currentSlide.src}
+            src={currentSlide.src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 pointer-events-none"
+          />
+
+          {/* Emerald Dark Gradient Overlay agar teks tetap tajam */}
           <div
             aria-hidden="true"
-            className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-b from-[#0A1C15]/85 via-[#0F241D]/55 to-[#07140F]/95 pointer-events-none"
           />
-          <div className="relative">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center p-1">
-                <img src="/LOGO.png" alt="Petopia Logo" className="h-8 w-8 object-contain" />
-              </div>
-              <span className="font-display text-xl font-extrabold text-white">Petopia</span>
-            </Link>
 
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight mb-3">
+          {/* Header Logo + Back Link */}
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-3 mb-7">
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center p-1">
+                  <img src="/LOGO.png" alt="Petopia Logo" className="h-8 w-8 object-contain" />
+                </div>
+                <span className="font-display text-xl font-extrabold text-white">Petopia</span>
+              </Link>
+
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full transition-colors"
+              >
+                <FiArrowLeft /> Beranda
+              </Link>
+            </div>
+
+            <h2 className="font-display text-2xl sm:text-[28px] font-extrabold leading-tight mb-2.5 drop-shadow-xs">
               Bergabung dengan Komunitas Pecinta Hewan
             </h2>
-            <p className="text-sm text-[#B3C8BC] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#D1E3D9] leading-relaxed">
               Buat akun sebagai pembeli untuk menemukan hewan impian, atau daftar sebagai penjual untuk memasarkan toko Anda.
             </p>
           </div>
 
-          <div className="relative space-y-3 mt-10 pt-6 border-t border-white/10 text-xs text-[#C8DBD0]">
-            {[
-              "Pendaftaran gratis tanpa biaya langganan",
-              "Alamat pengiriman tersimpan otomatis",
-              "Dashboard lengkap khusus seller terverifikasi",
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-2.5">
-                <FiCheckCircle className="text-emerald-400 flex-shrink-0 text-sm" />
-                <span>{item}</span>
+          {/* Bottom Content: Slide Caption + Controls + Trust Points */}
+          <div className="relative z-10 mt-12">
+            {/* Floating Slide Info */}
+            <div className="mb-5">
+              <span className="inline-block bg-emerald-500/90 text-[#07140F] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+                {currentSlide.badge}
+              </span>
+              <p className="font-display text-base sm:text-lg font-bold text-white leading-snug">
+                {currentSlide.title}
+              </p>
+              <p className="text-xs text-[#CBE0D5] mt-1 leading-relaxed">
+                {currentSlide.desc}
+              </p>
+
+              {/* Controls & Dots */}
+              <div className="flex items-center justify-between mt-4">
+                <div className="flex items-center gap-1.5">
+                  {VIDEO_SLIDES.map((slide, idx) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      onClick={() => setActiveSlide(idx)}
+                      aria-label={`Pilih slide ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        idx === activeSlide
+                          ? "w-7 bg-emerald-400"
+                          : "w-1.5 bg-white/35 hover:bg-white/70"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Slide sebelumnya"
+                    className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition-colors"
+                  >
+                    <FiChevronLeft className="text-sm" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Slide berikutnya"
+                    className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition-colors"
+                  >
+                    <FiChevronRight className="text-sm" />
+                  </button>
+                </div>
               </div>
-            ))}
+            </div>
+
+            {/* Trust Points */}
+            <div className="space-y-2.5 pt-4 border-t border-white/15 text-xs text-[#D5E6DD]">
+              {[
+                "Pendaftaran gratis tanpa biaya langganan",
+                "Alamat pengiriman tersimpan otomatis",
+                "Dashboard lengkap khusus seller terverifikasi",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2.5">
+                  <FiCheckCircle className="text-emerald-400 flex-shrink-0 text-sm" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Right Form */}
-        <div className="lg:col-span-7 p-7 sm:p-10">
+        <div className="lg:col-span-7 p-7 sm:p-10 flex items-center">
           <div className="max-w-md w-full mx-auto">
             <div className="mb-6">
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#18221D]">
